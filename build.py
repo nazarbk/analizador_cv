@@ -17,6 +17,9 @@ from legal import PAGES, PAGE_TPL
 PRO_ACTIVO = False
 
 # Clave de IndexNow (aviso a Bing de páginas nuevas). Se publica en /<clave>.txt; la usa scripts/indexnow.py.
+# Fecha de la última revisión de las páginas legales (lastmod del sitemap).
+LEGAL_DATE = '2026-11-26'
+
 INDEXNOW_KEY = '731511b0d56ff10fefbd4bc6a2eec62f'
 
 def pro(html):
@@ -145,7 +148,7 @@ def build_artifact():
     return p, len(html.encode())
 
 TOOL_DESC = 'Analiza gratis tu CV en el navegador, sin subirlo a ningún servidor: compatibilidad ATS, puntos fuertes y débiles, encaje con ofertas y CV en PDF o Word.'
-HOME_TITLE = 'Analizador de CV gratis: comprueba tu CV para los filtros ATS'
+HOME_TITLE = 'Analizador de CV gratis y filtro ATS online: revisa tu currículum'
 HOME_DESC = 'Analiza tu CV gratis y sin registro: compatibilidad ATS, puntos fuertes y débiles, encaje con ofertas y un CV listo en PDF o Word. No sale de tu navegador.'
 
 def build_landing(out, base_css):
@@ -262,8 +265,8 @@ def build_guides(out):
         rel = '<section class="related"><h2>Otras guías</h2><ul>' + ''.join('<li><a href="/guias/%s.html">%s</a></li>' % (o['slug'], o['h1']) for o in others) + '</ul></section>'
         main = ('<main id="main" class="lp-article"><nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">›</span><a href="/guias/">Guías</a><span aria-hidden="true">›</span><span>%s</span></nav>'
                 '<article><h1>%s</h1><p class="lede">%s</p><p class="byline">Por Nazar Blanco Kataran · Actualizada el %s · %d min de lectura</p>%s<div class="prose">%s</div></article>%s%s</main>') % (
-                g['h1'], g['h1'], g['lede'], fmt(g['date']), max(2, round(g['words'] / 220)), toc, g['body'], cta, rel)
-        ld = [{'@context': 'https://schema.org', '@type': 'Article', 'headline': g['h1'], 'description': g['description'], 'inLanguage': 'es', 'datePublished': g['date'], 'dateModified': g['date'],
+                g['h1'], g['h1'], g['lede'], fmt(g.get('updated', g['date'])), max(2, round(g['words'] / 220)), toc, g['body'], cta, rel)
+        ld = [{'@context': 'https://schema.org', '@type': 'Article', 'headline': g['h1'], 'description': g['description'], 'inLanguage': 'es', 'datePublished': g['date'], 'dateModified': g.get('updated', g['date']),
                'author': {'@type': 'Person', 'name': AUTHOR, 'url': 'https://github.com/nazarbk'}, 'publisher': {'@type': 'Person', 'name': AUTHOR},
                'image': SITE_URL + '/assets/og-image.png', 'mainEntityOfPage': SITE_URL + '/' + path},
               {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -276,7 +279,7 @@ def build_guides(out):
     main = ('<main id="main" class="lp-article"><nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">›</span><span>Guías</span></nav>'
             '<h1>Guías para mejorar tu CV</h1><p class="lede">Consejos prácticos y sin humo para que tu currículum pase los filtros ATS y convenza a quien lo lee.</p>%s</main>') % lst
     ld = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Guías para mejorar tu CV', 'url': SITE_URL + '/guias/', 'inLanguage': 'es'}
-    open(os.path.join(out, 'guias', 'index.html'), 'w', encoding='utf-8').write(_page('Guías para mejorar tu CV y pasar los filtros ATS', 'Guías prácticas para hacer un CV compatible con ATS, adaptarlo a cada oferta y escribir una carta de presentación que no suene genérica.', 'guias/', '<a class="skip" href="#main">Saltar al contenido</a>\n' + header + main + footer, ld))
+    open(os.path.join(out, 'guias', 'index.html'), 'w', encoding='utf-8').write(_page('Guías para mejorar tu CV y pasar los filtros ATS', 'Guías prácticas para hacer un CV compatible con ATS, escribir el perfil profesional, elegir tus habilidades, adaptar el CV a cada oferta y redactar la carta de presentación.', 'guias/', '<a class="skip" href="#main">Saltar al contenido</a>\n' + header + main + footer, ld))
     return gs
 
 def copy_assets(out):
@@ -290,11 +293,13 @@ def copy_assets(out):
                 'icons': [{'src': 'assets/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'assets/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
                           {'src': 'assets/icon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}]}
     open(os.path.join(out, 'site.webmanifest'), 'w', encoding='utf-8').write(json.dumps(manifest, ensure_ascii=False, indent=2))
-    import datetime
-    today = datetime.date.today().isoformat()
-    urls = [('', '1.0'), ('analizador.html', '0.9'), ('guias/', '0.7')] + [('guias/%s.html' % g['slug'], '0.7') for g in load_guides()] + [('condiciones.html', '0.3'), ('privacidad.html', '0.3'), ('aviso-legal.html', '0.2'), ('terminos.html', '0.2')]
+    # lastmod real por página: las guías usan su fecha de actualización; el resto, la última de las guías o una fecha fija.
+    gs = load_guides()
+    last = max(g.get('updated', g['date']) for g in gs)
+    urls = [('', '1.0', last), ('analizador.html', '0.9', last), ('guias/', '0.7', last)] + [('guias/%s.html' % g['slug'], '0.7', g.get('updated', g['date'])) for g in gs]
+    urls += ([('condiciones.html', '0.3', LEGAL_DATE)] if PRO_ACTIVO else []) + [('privacidad.html', '0.3', LEGAL_DATE), ('aviso-legal.html', '0.2', LEGAL_DATE), ('terminos.html', '0.2', LEGAL_DATE)]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
-        '  <url><loc>%s/%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>\n' % (SITE_URL, u, today, pr) for u, pr in urls) + '</urlset>\n'
+        '  <url><loc>%s/%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>\n' % (SITE_URL, u, lm, pr) for u, pr, lm in urls) + '</urlset>\n'
     open(os.path.join(out, 'sitemap.xml'), 'w', encoding='utf-8').write(sm)
     open(os.path.join(out, INDEXNOW_KEY + '.txt'), 'w').write(INDEXNOW_KEY)
     open(os.path.join(out, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % SITE_URL)
@@ -333,12 +338,18 @@ def build_selfhost():
   Cross-Origin-Opener-Policy: same-origin
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex
 /assets/*
   Cache-Control: public, max-age=604800
 /site.webmanifest
   Content-Type: application/manifest+json
 """
     open(os.path.join(out, '_headers'), 'w').write(headers)
+    # Netlify sirve /pagina y /pagina.html con el mismo contenido: redirige las versiones sin .html a la canónica
+    # para que Google no vea duplicados. Solo se aplican cuando no existe un archivo con esa ruta exacta.
+    pages = ['analizador', 'privacidad', 'aviso-legal', 'terminos', 'condiciones'] + ['guias/' + g['slug'] for g in load_guides()]
+    redirects = '# Generado por build.py\n' + ''.join('/%s  /%s.html  301\n' % (p, p) for p in pages)
+    open(os.path.join(out, '_redirects'), 'w').write(redirects)
     zp = os.path.join(DIST, 'analizador-cv-web.zip')
     with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
         for d, _, files in os.walk(out):

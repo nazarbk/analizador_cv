@@ -7,6 +7,7 @@
   Cross-Origin-Opener-Policy: same-origin
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex
 /assets/*
   Cache-Control: public, max-age=604800
 /site.webmanifest
