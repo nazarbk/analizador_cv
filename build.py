@@ -67,7 +67,7 @@ def seo_meta(title, desc, path, og_title=None):
 read = lambda n: open(os.path.join(SRC, n), encoding='utf-8').read()
 css, markup = read('styles.css'), pro(read('markup.html'))
 TOKENS = _re.search(r':root \{.*?\n\}', css, _re.S).group(0)   # paleta compartida con la página principal
-js_files = ['data.js', 'engine.js', 'extract.js', 'cvtemplate.js', 'translate.js']
+js_files = ['data.js', 'engine.js', 'extract.js', 'cvtemplate.js', 'translate.js', 'improve.js']
 sample_text = open(os.path.join(ROOT, 'test', 'sample_es.txt'), encoding='utf-8').read()
 sample = 'window.CV_SAMPLE = ' + json.dumps({'text': sample_text, 'meta': {'fileType': 'pdf', 'fileName': 'CV.pdf', 'pages': 2, 'pageSize': 'A4', 'fonts': 3, 'images': 0, 'columns': False, 'tables': 0}}, ensure_ascii=False) + ';'
 
