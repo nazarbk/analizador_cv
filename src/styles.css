@@ -469,3 +469,15 @@ details.orig p { margin-top: 4px; padding: 6px 9px; background: var(--sheet); bo
 .banner.warn { border-left-color: var(--warn); }
 
 .notice-storage { border-left: 4px solid var(--warn); background: var(--sheet); padding: 8px 12px; border-radius: 6px; }
+
+/* CV mejorado y aviso de columnas */
+.colnote { margin-bottom: 16px; }
+.colnote a { font-weight: 600; }
+.cta-improve { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cta-improve h3 { margin: 0 0 4px; }
+.cta-improve p { margin: 0; }
+.improve-note { margin: 12px 0; }
+.improve-list { margin-top: 8px; }
+.improve-list summary { cursor: pointer; font-weight: 600; }
+.improve-list ul { margin: 6px 0 0; padding-left: 20px; }
+.improve-list li { margin: 4px 0; }

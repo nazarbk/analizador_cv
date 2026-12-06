@@ -13,6 +13,21 @@
   // ---------- PDF ----------
   function mul(m, n) { return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]]; }
 
+  // Une los fragmentos de una fila en bloques de texto. Un hueco grande separa bloques (otra columna, una
+  // fecha alineada a la derecha); el umbral es bajo para no fundir columnas muy juntas (plantillas tipo Canva).
+  function segsOf(items, W) {
+    const segs = [];
+    let cur = null;
+    for (const it of items) {
+      if (!it.str.trim() && cur) { cur.text += ' '; continue; }
+      const gap = cur ? it.x - cur.end : 0;
+      if (!cur || gap > Math.max(W * 0.03, it.h * 1.6)) { cur = { x0: it.x, end: it.x + it.w, text: it.str }; segs.push(cur); }
+      else { cur.text += (gap > it.h * 0.18 && !/\s$/.test(cur.text) && !/^\s/.test(it.str) ? ' ' : '') + it.str; cur.end = Math.max(cur.end, it.x + it.w); }
+    }
+    segs.forEach(s => (s.text = s.text.replace(/\s+/g, ' ').trim()));
+    return segs.filter(s => s.text);
+  }
+
   async function fromPdf(buf) {
     const lib = await getPdfjs();
     const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true }).promise;
@@ -71,16 +86,7 @@
       rows.sort((a, b) => b.y - a.y);
       const built = rows.map(r => {
         r.items.sort((a, b) => a.x - b.x);
-        const segs = [];
-        let cur = null;
-        for (const it of r.items) {
-          if (!it.str.trim() && cur) { cur.text += ' '; continue; }
-          const gap = cur ? it.x - cur.end : 0;
-          if (!cur || gap > W * 0.06) { cur = { x0: it.x, end: it.x + it.w, text: it.str }; segs.push(cur); }
-          else { cur.text += (gap > it.h * 0.18 && !/\s$/.test(cur.text) && !/^\s/.test(it.str) ? ' ' : '') + it.str; cur.end = Math.max(cur.end, it.x + it.w); }
-        }
-        segs.forEach(s => (s.text = s.text.replace(/\s+/g, ' ').trim()));
-        return { y: r.y, segs: segs.filter(s => s.text) };
+        return { y: r.y, items: r.items, segs: segsOf(r.items, W) };
       }).filter(r => r.segs.length);
       for (const r of built) {
         rowsTotal++;
@@ -91,9 +97,15 @@
       const botBand = built.filter(r => r.y < H * 0.06).map(r => r.segs.map(s => s.text).join(' ')).join(' ');
       bands.push({ top: topBand, bot: botBand });
       if (p === 1) {
+        // título = el texto de mayor tamaño (normalmente el nombre). Se mira por fragmento y no por fila,
+        // porque en una maquetación a columnas la fila mezcla el nombre con la barra lateral.
         let big = null;
-        for (const r of rows) { const t = r.items.map(i => i.str).join('').trim(); if (t.length > 3 && (!big || r.h > big.h)) big = { h: r.h, t: r.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim(), x: r.items[0].x / W }; }
-        if (big) { meta.titleLine = big.t; meta.titleX = big.x; }
+        for (const r of rows) for (const it of r.items) if (it.str.trim().length > 1 && (!big || it.h > big.h + 0.01)) big = { h: it.h, x: it.x, y: r.y };
+        if (big) {
+          const row = built.find(b => b.y === big.y);
+          const seg = row && (row.segs.find(sg => sg.x0 <= big.x + 1 && sg.end >= big.x) || row.segs[0]);
+          meta.titleLine = seg ? seg.text : ''; meta.titleX = big.x / W;
+        }
       }
       pageTexts.push({ W, built });
     }
@@ -123,12 +135,15 @@
         const bx = boundary * pg.W - 4;
         const left = [], right = [];
         for (const r of pg.built) {
-          const l = r.segs.filter(s => s.x0 < bx).map(s => s.text).join('  ');
-          const rr = r.segs.filter(s => s.x0 >= bx).map(s => s.text).join('  ');
+          // se reparte por fragmento (no por bloque): así no se mezclan columnas que casi se tocan
+          const l = segsOf(r.items.filter(i => i.x < bx), pg.W).map(s => s.text).join('  ');
+          const rr = segsOf(r.items.filter(i => i.x >= bx), pg.W).map(s => s.text).join('  ');
           if (l) left.push(l); if (rr) right.push(rr);
         }
         // la columna estrecha suele ser la barra lateral: va primero si está a la izquierda
-        if (meta.titleX != null && meta.titleX >= boundary && pg === pageTexts[0]) out.push(...right, ...left); else out.push(...left, ...right);
+        const rightFirst = meta.titleX != null && meta.titleX >= boundary;
+        if (pg === pageTexts[0]) meta.columnsOrder = rightFirst ? 'right-first' : 'left-first';
+        if (rightFirst && pg === pageTexts[0]) out.push(...right, ...left); else out.push(...left, ...right);
       } else for (const r of pg.built) out.push(r.segs.map(s => s.text).join('  '));
       out.push('');
     }

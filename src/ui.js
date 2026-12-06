@@ -151,10 +151,16 @@
     const strong = r.strengths.slice(0, 9).map(s => '<li>' + h(s.text) + '</li>').join('') || '<li>Aún no se detectan puntos fuertes claros.</li>';
     const weak = r.weaknesses.slice(0, 9).map(c => '<li class="' + (c.status === 'warn' ? 'w' : '') + '">' + h(c.title) + '</li>').join('') || '<li>No se detectan problemas relevantes.</li>';
     const prio = r.weaknesses.filter(c => c.fix).slice(0, 5).map(c => '<li><div><strong>' + h(c.title) + '</strong><p>' + h(c.fix) + '</p></div></li>').join('');
-    $('#v-resumen').innerHTML = state.summaryHtml +
+    const m = state.meta || {};
+    const colNote = m.columns && !state.sample ? '<div class="callout warn colnote"><strong>Tu CV está maquetado a ' + (m.columns === 'native' ? 'columnas' : 'dos columnas o con barra lateral') + '.</strong> ' +
+      (m.columns === 'native' ? 'Lo hemos leído en el orden que guarda el documento.' : 'Lo hemos leído columna por columna (' + (m.columnsOrder === 'right-first' ? 'primero la derecha y después la izquierda' : 'primero la izquierda y después la derecha') + '), pero esta lectura puede fallar: alguna línea puede quedar fuera de su sitio.') +
+      ' Comprueba el texto leído en <a href="#ats" data-goto="ats">ATS e IA</a> y los datos en <a href="#datos" data-goto="datos">Datos para copiar</a>. Muchos ATS leen peor las columnas: para portales de empleo usa tu <a href="#plantilla" data-goto="plantilla">CV mejorado a una columna</a>.</div>' : '';
+    const cta = !state.sample ? '<div class="sheet cta-improve"><div><h3>Tu CV mejorado está listo</h3><p class="small muted">Una columna, encabezados estándar y arreglos automáticos de contenido. Descárgalo en PDF o Word y revísalo antes de enviarlo.</p></div><button class="btn primary" type="button" data-goto="plantilla">Ver y descargar</button></div>' : '';
+    $('#v-resumen').innerHTML = colNote + state.summaryHtml + cta +
       '<div class="cols"><div class="sheet"><h3>Puntos fuertes</h3><ul class="strong-list">' + strong + '</ul></div>' +
       '<div class="sheet"><h3>Puntos débiles</h3><ul class="strong-list weak">' + weak + '</ul>' + (r.weaknesses.length > 9 ? '<p class="small muted">Y ' + (r.weaknesses.length - 9) + ' más en las demás secciones.</p>' : '') + '</div></div>' +
       (prio ? '<div class="sheet"><h3>Por dónde empezar</h3><p class="lede">Los cambios con más impacto, en orden de prioridad.</p><ol class="prio">' + prio + '</ol></div>' : '');
+    $$('#v-resumen [data-goto]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); go(a.dataset.goto); }));
   }
 
   function extractedPreview() {
@@ -174,7 +180,7 @@
         '<div class="kw">' + o.keywords.map(k => '<span class="chip ' + (k.found ? 'hit' : 'miss') + '">' + h(k.term) + (k.found ? where(k) : '') + '</span>').join('') + '</div>' +
         checkList(checksOf(['offer'])) + '</div>';
     } else html += '<div class="sheet"><h3>Coincidencia con una oferta</h3><p class="lede">Pega una oferta en el panel de la izquierda y pulsa «Analizar CV» para ver qué palabras clave te faltan, si cumples los años de experiencia y los idiomas que pide.</p></div>';
-    html += '<div class="sheet"><h3>Texto extraído</h3><p class="lede">Así ve tu CV un programa: texto sin formato. Si algo sale desordenado o falta aquí, un ATS tendrá el mismo problema. Los encabezados reconocidos aparecen en azul.</p><details><summary>Ver el texto extraído (' + r.lines + ' líneas)</summary><pre class="extract">' + extractedPreview() + '</pre></details></div>';
+    html += '<div class="sheet"><h3>Texto extraído</h3><p class="lede">Así ve tu CV un programa: texto sin formato. Si algo sale desordenado o falta aquí, un ATS tendrá el mismo problema. Los encabezados reconocidos aparecen en azul.</p><details' + (state.meta && state.meta.columns ? ' open' : '') + '><summary>Ver el texto extraído (' + r.lines + ' líneas)</summary><pre class="extract">' + extractedPreview() + '</pre></details></div>';
     $('#v-ats').innerHTML = html;
   }
 
@@ -241,7 +247,14 @@
   const altLang = () => origLang() === 'en' ? 'es' : 'en';
   const dictFrom = () => origLang() === 'en' ? 'en' : 'es';
   function dEdit() { return state.dv !== 'orig' && state.trans[state.dv] ? state.trans[state.dv] : state.edit; }
-  function tEdit() { return state.tpl.lang !== origLang() && state.trans[state.tpl.lang] ? state.trans[state.tpl.lang] : state.edit; }
+  function baseEdit() { return state.tpl.lang !== origLang() && state.trans[state.tpl.lang] ? state.trans[state.tpl.lang] : state.edit; }
+  // CV mejorado: arreglos automáticos sin IA sobre la versión elegida (se puede desactivar en la plantilla)
+  function improved() {
+    const lang = state.tpl.lang !== origLang() && state.trans[state.tpl.lang] ? state.tpl.lang : origLang();
+    const terms = state.r && state.r.offer ? state.r.offer.keywords.map(k => k.term) : [];
+    return window.CVImprove.improve(baseEdit(), { lang: lang === 'en' ? 'en' : 'es', offerTerms: terms });
+  }
+  function tEdit() { return state.tpl.improve === false ? baseEdit() : improved().edit; }
   const allVersions = () => [state.edit].concat(Object.values(state.trans));
   function createTrans(lang) {
     if (!state.trans[lang]) state.trans[lang] = TR.create(state.edit, dictFrom(), lang);
@@ -467,7 +480,13 @@
     const styles = [['cronologico', 'Cronológico ATS (una columna)'], ['hibrido', 'Combinado (competencias + cronológico)'], ['resume_us', 'Résumé EE. UU.'], ['lebenslauf', 'Lebenslauf (Alemania, Austria, Suiza)'], ['europass', 'Tipo Europass']];
     const langs = [['es', 'Español'], ['en', 'Inglés'], ['de', 'Alemán'], ['fr', 'Francés'], ['it', 'Italiano'], ['pt', 'Portugués']];
     const selfhost = BUILD === 'selfhost';
-    $('#v-plantilla').innerHTML = '<div class="sheet"><h3>Tu CV en formato compatible con ATS</h3><p class="lede">Generado con los datos de «Datos para copiar»: una columna, encabezados estándar, sin tablas ni iconos. Cópialo en Word o Google Docs y ajusta la tipografía si quieres; la estructura ya está pensada para los filtros.</p>' +
+    const imp = state.tpl.improve === false ? null : improved();
+    const chg = imp ? imp.changes : [];
+    const impHtml = '<label class="field small" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="tplImprove"' + (imp ? ' checked' : '') + '> Aplicar mejoras automáticas' + (imp ? ' (' + chg.length + (chg.length === 1 ? ' cambio' : ' cambios') + ')' : '') + '</label>' +
+      (imp ? '<div class="callout warn improve-note"><strong>Revisa el resultado antes de enviarlo.</strong> Las mejoras se hacen de forma automática, sin IA: no inventan nada, pero la lectura del CV y las reformulaciones pueden fallar. Comprueba que no falta ningún dato y que cada línea dice lo que quieres.' +
+        (chg.length ? '<details class="improve-list"><summary>Qué hemos cambiado (' + chg.length + ')</summary><ul>' + chg.map(c => '<li><strong>' + h(c.what) + ':</strong> ' + h(c.detail) + (c.before ? '<br><span class="muted"><s>' + h(c.before) + '</s></span> → ' + h(c.after) : '') + '</li>').join('') + '</ul></details>' : '<p class="small">Tu CV no necesitaba cambios automáticos: la mejora está en el formato de una columna.</p>') +
+        (imp.pending.length ? '<details class="improve-list" open><summary>Lo que tienes que completar tú (' + imp.pending.length + ')</summary><ul>' + imp.pending.map(x => '<li>' + h(x) + '</li>').join('') + '</ul></details>' : '') + '</div>' : '');
+    $('#v-plantilla').innerHTML = '<div class="sheet"><h3>Tu CV mejorado, en formato compatible con ATS</h3><p class="lede">Hecho con los datos de «Datos para copiar»: una columna, encabezados estándar, sin tablas ni iconos, y con arreglos automáticos de contenido. Descárgalo en PDF o Word, o cópialo en Google Docs y ajusta la tipografía si quieres.</p>' + impHtml +
       '<div class="tplctl"><div class="field"><label class="label" for="tplStyle">Modelo</label><select id="tplStyle">' + styles.map(([k, v]) => '<option value="' + k + '"' + (k === state.tpl.style ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
       '<div class="field"><label class="label" for="tplLang">Idioma del CV</label><select id="tplLang">' + langs.map(([k, v]) => '<option value="' + k + '"' + (k === state.tpl.lang ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
       (state.edit.driving ? '<label class="field small" style="flex-direction:row;align-items:center;gap:8px;padding-top:20px"><input type="checkbox" id="tplDriving" checked> Incluir carnet de conducir</label>' : '') + '</div>' +
@@ -483,6 +502,7 @@
     function bindLangNote() { $$('#langNote [data-gotrans]').forEach(b => b.addEventListener('click', () => { createTrans(b.dataset.gotrans); renderDatos(); renderPlantilla(); go('datos'); const p = $('#v-datos .trpanel'); if (p) p.scrollIntoView({ block: 'center' }); })); }
     bindLangNote();
     if ($('#tplDriving')) $('#tplDriving').addEventListener('change', updatePreview);
+    $('#tplImprove').addEventListener('change', e => { state.tpl.improve = e.target.checked; renderPlantilla(); scheduleSave(); });
     $('#tplCopy').addEventListener('click', () => copyText(T.toText(T.blocks(tEdit(), tplOpts()))));
     $('#tplRich').addEventListener('click', () => {
       const B = T.blocks(tEdit(), tplOpts());
@@ -693,7 +713,7 @@
       '<div><strong>Encaje y puntuación ATS</strong><p>Cada requisito, marcado como «cumple», «parcial» o «no cumple», con la puntuación ATS antes y después de adaptar el CV.</p></div></div>' +
       '<p class="small"><strong>Cada compra incluye ' + PRO.max + ' informes durante 30 días</strong>, para la misma oferta o para otras, con este CV o con otro.</p>' +
       '<div class="tablewrap"><table class="cmp pro-cmp"><thead><tr><th></th><th>Gratis</th><th>Informe Pro</th></tr></thead><tbody>' +
-      [['Puntuación ATS, puntos fuertes y débiles', 1, 1], ['Coincidencia de palabras clave con ofertas', 1, 1], ['Datos para copiar y CV en formato ATS', 1, 1], ['Versión en inglés (traducción manual)', 1, 1], ['CV reescrito para una oferta concreta', 0, 1], ['Carta de presentación personalizada', 0, 1], ['Encaje requisito a requisito y ATS antes/después', 0, 1], ['Resultado en español o en inglés', 0, 1]]
+      [['Puntuación ATS, puntos fuertes y débiles', 1, 1], ['Coincidencia de palabras clave con ofertas', 1, 1], ['Datos para copiar y CV mejorado sin IA', 1, 1], ['Versión en inglés (traducción manual)', 1, 1], ['CV reescrito para una oferta concreta', 0, 1], ['Carta de presentación personalizada', 0, 1], ['Encaje requisito a requisito y ATS antes/después', 0, 1], ['Resultado en español o en inglés', 0, 1]]
         .map(([t, a, b]) => '<tr><td>' + t + '</td><td>' + (a ? '<span class="yes">Sí</span>' : '<span class="no">—</span>') + '</td><td>' + (b ? '<span class="yes">Sí</span>' : '—') + '</td></tr>').join('') +
       '</tbody></table></div></div>';
     v.innerHTML = hero + '<div class="sheet"><h3>' + (cr ? 'Nuevo informe' : 'Prepara tu informe') + '</h3>' + purchaseBox() +
@@ -1060,7 +1080,7 @@
         cvGate(res.text, res.meta, file.name);
         applyDoc(res.text, res.meta, file.name);
       });
-      setStatus(res.text.trim().length < 300 ? '«' + file.name + '» leído, pero casi sin texto: revisa la sección «ATS e IA».' : '«' + file.name + '» analizado. El archivo no ha salido de tu navegador.', res.text.trim().length < 300 ? 'err' : '');
+      setStatus(res.text.trim().length < 300 ? '«' + file.name + '» leído, pero casi sin texto: revisa la sección «ATS e IA».' : '«' + file.name + '» analizado' + (res.meta.columns ? ' (diseño a columnas: revisa el aviso del resumen)' : '') + '. El archivo no ha salido de tu navegador.', res.text.trim().length < 300 ? 'err' : '');
     } catch (e) {
       if (e === notCvSignal) showNotCv();
       else {

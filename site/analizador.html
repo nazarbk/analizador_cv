@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KC+MwGJ6sSaGhXXtJ4mtKa51zjBd1PajdoIajjZRRNw=' 'sha256-vErOWfFCS6tONMB8KuY4YEg7UGsIWRiHofBIkASF9Ec=' 'sha256-V06nvUNdDen7C+T0/SV/Jt4TpI81aA8buJu7clbST3Q=' 'sha256-MHAXd62wvX0K/sdg7+b43PYC+EAJZvHPkMkSOExQ9ds=' 'sha256-LBr8HeeNJT4mYEEJxiC4EYFl7gikZReRHAQFsjZqdzM=' 'sha256-SCtL+geQ46PUFQUMYOuTGT4jluDe/nxUvw2Hw55G6LU=' 'sha256-zudiffOxlMr9S7YwEKnyyvmHY5GvtHeEMwE4jK+9jOY=' 'sha256-uv1iNJ5ygKGctnNNvo+TOyx2lRfVrOLRjQMILSMT3kk='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KC+MwGJ6sSaGhXXtJ4mtKa51zjBd1PajdoIajjZRRNw=' 'sha256-vErOWfFCS6tONMB8KuY4YEg7UGsIWRiHofBIkASF9Ec=' 'sha256-V06nvUNdDen7C+T0/SV/Jt4TpI81aA8buJu7clbST3Q=' 'sha256-WA0m2sat22C6qI/XSl8pF38NwZVZvD85b7yyZ8NNSxo=' 'sha256-LBr8HeeNJT4mYEEJxiC4EYFl7gikZReRHAQFsjZqdzM=' 'sha256-SCtL+geQ46PUFQUMYOuTGT4jluDe/nxUvw2Hw55G6LU=' 'sha256-E66ZBeM7Nf64ksLYQ7Sdmi7fHEbH86Dkfq+Qn9QjMdM=' 'sha256-zudiffOxlMr9S7YwEKnyyvmHY5GvtHeEMwE4jK+9jOY=' 'sha256-3IlKGX73YTEuPtmJg0sQFGHDFT85VoTCZHvEGv2p2Ws='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Analizador de CV · Análisis ATS en tu navegador</title>
 <meta name="description" content="Analiza gratis tu CV en el navegador, sin subirlo a ningún servidor: compatibilidad ATS, puntos fuertes y débiles, encaje con ofertas y CV en PDF o Word.">
@@ -499,6 +499,18 @@ details.orig p { margin-top: 4px; padding: 6px 9px; background: var(--sheet); bo
 
 .notice-storage { border-left: 4px solid var(--warn); background: var(--sheet); padding: 8px 12px; border-radius: 6px; }
 
+/* CV mejorado y aviso de columnas */
+.colnote { margin-bottom: 16px; }
+.colnote a { font-weight: 600; }
+.cta-improve { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cta-improve h3 { margin: 0 0 4px; }
+.cta-improve p { margin: 0; }
+.improve-note { margin: 12px 0; }
+.improve-list { margin-top: 8px; }
+.improve-list summary { cursor: pointer; font-weight: 600; }
+.improve-list ul { margin: 6px 0 0; padding-left: 20px; }
+.improve-list li { margin: 4px 0; }
+
 </style>
 </head>
 <body>
@@ -528,7 +540,7 @@ details.orig p { margin-top: 4px; padding: 6px 9px; background: var(--sheet); bo
       <a href="#pro" data-view="pro" hidden><span>Informe Pro: CV y carta</span><b class="badge" data-badge="pro"></b></a>
       <p class="toc-h">Herramientas</p>
       <a href="#datos" data-view="datos"><span>Datos para copiar</span><b class="badge" data-badge="datos"></b></a>
-      <a href="#plantilla" data-view="plantilla"><span>CV en formato ATS</span><b class="badge" data-badge="plantilla"></b></a>
+      <a href="#plantilla" data-view="plantilla"><span>CV mejorado</span><b class="badge" data-badge="plantilla"></b></a>
       <a href="#versiones" data-view="versiones"><span>Comparar versiones</span><b class="badge" data-badge="versiones"></b></a>
       <p class="toc-h">Información</p>
       <a href="#privacidad" data-view="privacidad"><span>Privacidad y uso</span><b class="badge" data-badge="privacidad"></b></a>
@@ -2062,6 +2074,21 @@ window.CV_LIBS = {
   // ---------- PDF ----------
   function mul(m, n) { return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]]; }
 
+  // Une los fragmentos de una fila en bloques de texto. Un hueco grande separa bloques (otra columna, una
+  // fecha alineada a la derecha); el umbral es bajo para no fundir columnas muy juntas (plantillas tipo Canva).
+  function segsOf(items, W) {
+    const segs = [];
+    let cur = null;
+    for (const it of items) {
+      if (!it.str.trim() && cur) { cur.text += ' '; continue; }
+      const gap = cur ? it.x - cur.end : 0;
+      if (!cur || gap > Math.max(W * 0.03, it.h * 1.6)) { cur = { x0: it.x, end: it.x + it.w, text: it.str }; segs.push(cur); }
+      else { cur.text += (gap > it.h * 0.18 && !/\s$/.test(cur.text) && !/^\s/.test(it.str) ? ' ' : '') + it.str; cur.end = Math.max(cur.end, it.x + it.w); }
+    }
+    segs.forEach(s => (s.text = s.text.replace(/\s+/g, ' ').trim()));
+    return segs.filter(s => s.text);
+  }
+
   async function fromPdf(buf) {
     const lib = await getPdfjs();
     const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true }).promise;
@@ -2120,16 +2147,7 @@ window.CV_LIBS = {
       rows.sort((a, b) => b.y - a.y);
       const built = rows.map(r => {
         r.items.sort((a, b) => a.x - b.x);
-        const segs = [];
-        let cur = null;
-        for (const it of r.items) {
-          if (!it.str.trim() && cur) { cur.text += ' '; continue; }
-          const gap = cur ? it.x - cur.end : 0;
-          if (!cur || gap > W * 0.06) { cur = { x0: it.x, end: it.x + it.w, text: it.str }; segs.push(cur); }
-          else { cur.text += (gap > it.h * 0.18 && !/\s$/.test(cur.text) && !/^\s/.test(it.str) ? ' ' : '') + it.str; cur.end = Math.max(cur.end, it.x + it.w); }
-        }
-        segs.forEach(s => (s.text = s.text.replace(/\s+/g, ' ').trim()));
-        return { y: r.y, segs: segs.filter(s => s.text) };
+        return { y: r.y, items: r.items, segs: segsOf(r.items, W) };
       }).filter(r => r.segs.length);
       for (const r of built) {
         rowsTotal++;
@@ -2140,9 +2158,15 @@ window.CV_LIBS = {
       const botBand = built.filter(r => r.y < H * 0.06).map(r => r.segs.map(s => s.text).join(' ')).join(' ');
       bands.push({ top: topBand, bot: botBand });
       if (p === 1) {
+        // título = el texto de mayor tamaño (normalmente el nombre). Se mira por fragmento y no por fila,
+        // porque en una maquetación a columnas la fila mezcla el nombre con la barra lateral.
         let big = null;
-        for (const r of rows) { const t = r.items.map(i => i.str).join('').trim(); if (t.length > 3 && (!big || r.h > big.h)) big = { h: r.h, t: r.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim(), x: r.items[0].x / W }; }
-        if (big) { meta.titleLine = big.t; meta.titleX = big.x; }
+        for (const r of rows) for (const it of r.items) if (it.str.trim().length > 1 && (!big || it.h > big.h + 0.01)) big = { h: it.h, x: it.x, y: r.y };
+        if (big) {
+          const row = built.find(b => b.y === big.y);
+          const seg = row && (row.segs.find(sg => sg.x0 <= big.x + 1 && sg.end >= big.x) || row.segs[0]);
+          meta.titleLine = seg ? seg.text : ''; meta.titleX = big.x / W;
+        }
       }
       pageTexts.push({ W, built });
     }
@@ -2172,12 +2196,15 @@ window.CV_LIBS = {
         const bx = boundary * pg.W - 4;
         const left = [], right = [];
         for (const r of pg.built) {
-          const l = r.segs.filter(s => s.x0 < bx).map(s => s.text).join('  ');
-          const rr = r.segs.filter(s => s.x0 >= bx).map(s => s.text).join('  ');
+          // se reparte por fragmento (no por bloque): así no se mezclan columnas que casi se tocan
+          const l = segsOf(r.items.filter(i => i.x < bx), pg.W).map(s => s.text).join('  ');
+          const rr = segsOf(r.items.filter(i => i.x >= bx), pg.W).map(s => s.text).join('  ');
           if (l) left.push(l); if (rr) right.push(rr);
         }
         // la columna estrecha suele ser la barra lateral: va primero si está a la izquierda
-        if (meta.titleX != null && meta.titleX >= boundary && pg === pageTexts[0]) out.push(...right, ...left); else out.push(...left, ...right);
+        const rightFirst = meta.titleX != null && meta.titleX >= boundary;
+        if (pg === pageTexts[0]) meta.columnsOrder = rightFirst ? 'right-first' : 'left-first';
+        if (rightFirst && pg === pageTexts[0]) out.push(...right, ...left); else out.push(...left, ...right);
       } else for (const r of pg.built) out.push(r.segs.map(s => s.text).join('  '));
       out.push('');
     }
@@ -2904,6 +2931,155 @@ if (typeof module !== 'undefined') module.exports = (typeof window !== 'undefine
 
 </script>
 <script>
+/* CV mejorado sin IA: aplica arreglos seguros y deterministas a los datos editables del CV.
+   improve(edit, { offerTerms, lang }) -> { edit, changes, pending }
+   Regla: nunca se inventa información. Solo se reordena, se limpia o se reformula el arranque de una
+   línea con un patrón fijo. Lo que necesita datos de la persona (cifras, niveles) va a «pending». */
+(function (root) {
+  'use strict';
+  const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const bulletsOf = desc => String(desc || '').split('\n').map(l => l.replace(/^\s*[•·\-*–]\s*/, '').trim()).filter(Boolean);
+  const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const hasNumber = b => /\d/.test(b.replace(/\b(19|20)\d{2}\b/g, ''));
+
+  // Arranques débiles -> verbo en pasado. Solo patrones que dan una frase correcta sin conocer el resto.
+  // Orden: los más concretos primero.
+  const NOUN_VERB_ES = [
+    ['la gestion de', 'Gestioné'], ['la coordinacion de', 'Coordiné'], ['la elaboracion de', 'Elaboré'], ['la supervision de', 'Supervisé'],
+    ['el desarrollo de', 'Desarrollé'], ['el diseno de', 'Diseñé'], ['el control de', 'Controlé'], ['la planificacion de', 'Planifiqué'],
+    ['la organizacion de', 'Organicé'], ['la implantacion de', 'Implanté'], ['la implementacion de', 'Implementé'], ['el seguimiento de', 'Hice el seguimiento de'],
+    ['la redaccion de', 'Redacté'], ['la preparacion de', 'Preparé'], ['el mantenimiento de', 'Mantuve'], ['la atencion a', 'Atendí a'], ['la atencion al', 'Atendí al'],
+    ['la formacion de', 'Formé a'], ['el analisis de', 'Analicé'], ['la creacion de', 'Creé'], ['la venta de', 'Vendí'], ['la gestion del', 'Gestioné el'], ['la gestion de la', 'Gestioné la']
+  ];
+  const RULES_ES = [
+    // «Responsable de la gestión de X» -> «Gestioné X»; «Responsable de X» -> «Me encargué de X»
+    { re: /^(responsable|encargad[oa]) de\s+/, nouns: true, fallback: 'Me encargué de ' },
+    { re: /^(realizacion|elaboracion) de\s+/, to: 'Elaboré ' },
+    { re: /^participacion en\s+/, to: 'Participé en ' },
+    { re: /^colaboracion en\s+/, to: 'Colaboré en ' },
+    { re: /^(apoyo|ayuda) (en|a la|al)\s+/, to: m => 'Di apoyo ' + (m[2] === 'en' ? 'en ' : m[2] + ' ') },
+    { re: /^tareas de\s+/, to: 'Realicé tareas de ' },
+    { re: /^funciones de\s+/, to: 'Desempeñé funciones de ' }
+  ];
+  const RULES_EN = [
+    { re: /^(was )?responsible for\s+/, to: 'Handled ' },
+    { re: /^in charge of\s+/, to: 'Led ' },
+    { re: /^(helped|assisted) with\s+/, to: 'Supported ' },
+    { re: /^worked on\s+/, to: 'Contributed to ' },
+    { re: /^involved in\s+/, to: 'Contributed to ' }
+  ];
+
+  function strengthen(line, lang) {
+    const f = fold(line);
+    for (const r of lang === 'en' ? RULES_EN : RULES_ES) {
+      const m = f.match(r.re);
+      if (!m) continue;
+      let rest = line.slice(m[0].length);
+      // la regla de «responsable de» deja un gerundio en inglés o un sustantivo en español: lo convertimos si sabemos
+      if (r.nouns) {
+        const fr = fold(rest);
+        const hit = NOUN_VERB_ES.slice().sort((a, b) => b[0].length - a[0].length).find(([n]) => fr.startsWith(n + ' '));
+        if (hit) return hit[1] + ' ' + rest.slice(hit[0].length).trim();
+        return r.fallback + rest;
+      }
+      return (typeof r.to === 'function' ? r.to(m) : r.to) + rest;
+    }
+    return null;
+  }
+
+  // Fecha «MM/AAAA», «AAAA» o «Actualidad» -> número ordenable (actual = infinito)
+  function dateKey(s) {
+    const t = fold(s);
+    if (!t.trim()) return null;
+    if (/actualidad|present|hoy|now|heute/.test(t)) return Infinity;
+    const m = t.match(/(?:(\d{1,2})\s*[\/.-]\s*)?((?:19|20)\d{2})/);
+    return m ? +m[2] * 12 + (m[1] ? +m[1] : 12) : null;
+  }
+
+  function improve(edit0, o) {
+    o = o || {};
+    const lang = o.lang === 'en' ? 'en' : 'es';
+    const edit = clone(edit0);
+    const changes = [], pending = [];
+    const add = (what, detail, before, after) => changes.push({ what, detail, before, after });
+
+    // 3) Experiencia: de la más reciente a la más antigua
+    if (Array.isArray(edit.exp) && edit.exp.length > 1) {
+      const keyed = edit.exp.map((e, i) => ({ e, i, k: dateKey(e.end) ?? dateKey(e.start) }));
+      if (keyed.every(x => x.k != null)) {
+        const sorted = keyed.slice().sort((a, b) => (b.k - a.k) || (dateKey(b.e.start) || 0) - (dateKey(a.e.start) || 0) || a.i - b.i);
+        if (sorted.some((x, i) => x.i !== i)) { edit.exp = sorted.map(x => x.e); add('Orden de la experiencia', 'Puestos ordenados del más reciente al más antiguo, como esperan los ATS y los reclutadores.'); }
+      }
+    }
+    // 1b) Titular que en realidad es un puesto antiguo («Dependienta, Moda Levante S.L.»): se cambia por el más reciente
+    const ex0 = edit.exp && edit.exp[0];
+    const oldHead = String(edit.headline || '').trim();
+    if (oldHead && ex0 && ex0.title && fold(oldHead) !== fold(ex0.title) &&
+        edit.exp.slice(1).some(e => e.company && fold(oldHead).includes(fold(e.company)))) {
+      edit.headline = ex0.title;
+      if (edit.draft) edit.draft = edit.draft.replace(oldHead, ex0.title);
+      add('Titular', 'Era un puesto anterior; ahora muestra tu puesto más reciente.', oldHead, ex0.title);
+    }
+    // 1) Titular (tras ordenar): si falta, el puesto más reciente
+    if (!String(edit.headline || '').trim() && edit.exp && edit.exp[0] && edit.exp[0].title) {
+      edit.headline = edit.exp[0].title;
+      add('Titular', 'Añadido bajo tu nombre con tu puesto más reciente.', '', edit.headline);
+    }
+    // 2) Perfil: si falta, se usa el borrador (con huecos entre corchetes para completar)
+    if (!String(edit.summary || '').trim() && String(edit.draft || '').trim()) {
+      add('Perfil profesional', 'Añadido un perfil de borrador con tus datos. Completa lo que va entre corchetes.', '', edit.draft);
+    }
+    // 4) Viñetas: una idea por línea, arranque con verbo, sin repeticiones
+    let rewritten = 0, split = 0, dups = 0, noNumber = 0;
+    (edit.exp || []).forEach(e => {
+      let bs = bulletsOf(e.desc);
+      // párrafo largo sin viñetas -> una viñeta por frase
+      if (bs.length === 1 && bs[0].split(/\s+/).length > 35) {
+        const parts = bs[0].split(/(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ])/).map(s => s.replace(/[;]$/, '.').trim()).filter(Boolean);
+        if (parts.length > 1) { bs = parts; split++; }
+      }
+      const seen = new Set();
+      bs = bs.filter(b => { const k = fold(b).replace(/[^a-z0-9]/g, ''); if (seen.has(k)) { dups++; return false; } seen.add(k); return true; });
+      bs = bs.map(b => {
+        const s = strengthen(b, lang);
+        if (s && s !== b) { rewritten++; add('Viñeta reformulada', (e.title || 'Puesto') + (e.company ? ' · ' + e.company : ''), b, cap(s)); return cap(s); }
+        return cap(b);
+      });
+      if (bs.length && !bs.some(hasNumber)) noNumber++;
+      e.desc = bs.map(b => '• ' + b).join('\n');
+    });
+    if (split) add('Descripciones en viñetas', split === 1 ? 'Un párrafo largo se ha dividido en viñetas, una por frase.' : split + ' párrafos largos se han dividido en viñetas, una por frase.');
+    if (dups) add('Líneas repetidas', (dups === 1 ? 'Quitada 1 línea repetida' : 'Quitadas ' + dups + ' líneas repetidas') + ' dentro de un mismo puesto.');
+    // 5) Habilidades: sin duplicados y, si hay oferta, primero las que pide
+    const skills = String(edit.skills || '').split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+    const uniq = skills.filter((s, i) => skills.findIndex(t => fold(t) === fold(s)) === i);
+    const terms = (o.offerTerms || []).map(fold);
+    let ordered = uniq;
+    if (terms.length) {
+      const inOffer = s => terms.some(t => fold(s) === t || fold(s).includes(t) || t.includes(fold(s)));
+      ordered = uniq.filter(inOffer).concat(uniq.filter(s => !inOffer(s)));
+    }
+    if (uniq.length !== skills.length) add('Habilidades', skills.length - uniq.length === 1 ? 'Quitada 1 habilidad repetida.' : 'Quitadas ' + (skills.length - uniq.length) + ' habilidades repetidas.');
+    if (ordered.some((s, i) => s !== uniq[i])) add('Habilidades', 'Primero las que pide la oferta: es lo que el reclutador busca de un vistazo.');
+    edit.skills = ordered.join(', ');
+
+    // Lo que no se puede hacer automáticamente
+    if (noNumber) pending.push(noNumber === 1 ? 'Un puesto no tiene ninguna cifra. Añade al menos un resultado medible (%, €, plazos, volumen).' : noNumber + ' puestos no tienen ninguna cifra. Añade al menos un resultado medible en cada uno (%, €, plazos, volumen).');
+    if (rewritten) pending.push('Revisa las ' + (rewritten === 1 ? 'viñeta reformulada' : rewritten + ' viñetas reformuladas') + ': el verbo se elige por un patrón fijo y puede no ser el más preciso.');
+    const noLevel = (edit.langs || []).filter(l => l.name && !String(l.level || '').trim());
+    if (noLevel.length) pending.push('Indica tu nivel de ' + noLevel.map(l => l.name.toLowerCase()).join(', ') + ' (A1–C2 o nativo).');
+    if (!String(edit.linkedin || '').trim()) pending.push('Añade tu perfil de LinkedIn si lo tienes.');
+    return { edit, changes, pending };
+  }
+
+  const api = { improve, _internals: { strengthen, dateKey } };
+  root.CVImprove = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsable de Marketing Digital\nlucia.martin.ferrer@email.com | 612 345 678 | Alicante, España\nlinkedin.com/in/luciamartinferrer\nFecha de nacimiento: 14/03/1990 · Estado civil: soltera · DNI 12345678Z\n\nPERFIL PROFESIONAL\nProfesional proactiva, dinámica y orientada a resultados con gran capacidad de trabajo en equipo. Apasionada por el marketing digital.\n\nEXPERIENCIA PROFESIONAL\nResponsable de Marketing Digital — Grupo Costa Blanca Hoteles S.L.\n03/2021 – Actualidad\n• Responsable de las campañas de Google Ads y Meta Ads de los 6 hoteles del grupo.\n• Gestioné un presupuesto anual de 180.000 € en medios pagados y reduje el coste por reserva un 22 %.\n• Lancé la nueva web con WordPress y mejoré el tráfico orgánico un 65 % en 12 meses gracias al SEO.\n• Coordinación de un equipo de 3 personas y de las agencias externas.\n\nEspecialista SEM\nAgencia Mediterránea de Publicidad, Valencia\nEnero 2018 - Febrero 2021\nRealización de campañas para clientes del sector turístico y retail. Participé en la elaboración de informes mensuales con Google Analytics.\n\nCommunity Manager — Tienda Online Moda Levante\n2016 - 2017\n• Gestión de redes sociales\n\nAuxiliar Administrativa | Gestoría López | 09/2008 – 06/2010\n• Archivo y atención telefónica\n\nPROYECTOS\nCaso de estudio: reservas directas — https://example.com/caso-reservas-directas (2023)\n• Estrategia SEO y de email que llevó las reservas directas del 18 % al 31 % en temporada alta.\nHerramientas: WordPress, Google Analytics, HubSpot\n\nFORMACIÓN\nMáster en Marketing Digital y Comercio Electrónico — ESIC, Valencia\n2016 – 2017\nGrado en Administración y Dirección de Empresas — Universidad de Alicante\n2010 – 2014\nESO — IES Jorge Juan, Alicante\n\nHABILIDADES\nGoogle Ads, Meta Ads, SEO, Google Analytics, WordPress, HubSpot, Excel, Microsoft Office, SEO, Canva\n\nIDIOMAS\nInglés: B2 (First Certificate)\nFrancés: nivel básico\nValenciano\n\nAFICIONES\nLeer, viajar, cine\n\nReferencias disponibles a petición\n", "meta": {"fileType": "pdf", "fileName": "CV.pdf", "pages": 2, "pageSize": "A4", "fonts": 3, "images": 0, "columns": false, "tables": 0}};
 </script>
 <script>
@@ -3060,10 +3236,16 @@ window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsabl
     const strong = r.strengths.slice(0, 9).map(s => '<li>' + h(s.text) + '</li>').join('') || '<li>Aún no se detectan puntos fuertes claros.</li>';
     const weak = r.weaknesses.slice(0, 9).map(c => '<li class="' + (c.status === 'warn' ? 'w' : '') + '">' + h(c.title) + '</li>').join('') || '<li>No se detectan problemas relevantes.</li>';
     const prio = r.weaknesses.filter(c => c.fix).slice(0, 5).map(c => '<li><div><strong>' + h(c.title) + '</strong><p>' + h(c.fix) + '</p></div></li>').join('');
-    $('#v-resumen').innerHTML = state.summaryHtml +
+    const m = state.meta || {};
+    const colNote = m.columns && !state.sample ? '<div class="callout warn colnote"><strong>Tu CV está maquetado a ' + (m.columns === 'native' ? 'columnas' : 'dos columnas o con barra lateral') + '.</strong> ' +
+      (m.columns === 'native' ? 'Lo hemos leído en el orden que guarda el documento.' : 'Lo hemos leído columna por columna (' + (m.columnsOrder === 'right-first' ? 'primero la derecha y después la izquierda' : 'primero la izquierda y después la derecha') + '), pero esta lectura puede fallar: alguna línea puede quedar fuera de su sitio.') +
+      ' Comprueba el texto leído en <a href="#ats" data-goto="ats">ATS e IA</a> y los datos en <a href="#datos" data-goto="datos">Datos para copiar</a>. Muchos ATS leen peor las columnas: para portales de empleo usa tu <a href="#plantilla" data-goto="plantilla">CV mejorado a una columna</a>.</div>' : '';
+    const cta = !state.sample ? '<div class="sheet cta-improve"><div><h3>Tu CV mejorado está listo</h3><p class="small muted">Una columna, encabezados estándar y arreglos automáticos de contenido. Descárgalo en PDF o Word y revísalo antes de enviarlo.</p></div><button class="btn primary" type="button" data-goto="plantilla">Ver y descargar</button></div>' : '';
+    $('#v-resumen').innerHTML = colNote + state.summaryHtml + cta +
       '<div class="cols"><div class="sheet"><h3>Puntos fuertes</h3><ul class="strong-list">' + strong + '</ul></div>' +
       '<div class="sheet"><h3>Puntos débiles</h3><ul class="strong-list weak">' + weak + '</ul>' + (r.weaknesses.length > 9 ? '<p class="small muted">Y ' + (r.weaknesses.length - 9) + ' más en las demás secciones.</p>' : '') + '</div></div>' +
       (prio ? '<div class="sheet"><h3>Por dónde empezar</h3><p class="lede">Los cambios con más impacto, en orden de prioridad.</p><ol class="prio">' + prio + '</ol></div>' : '');
+    $$('#v-resumen [data-goto]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); go(a.dataset.goto); }));
   }
 
   function extractedPreview() {
@@ -3083,7 +3265,7 @@ window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsabl
         '<div class="kw">' + o.keywords.map(k => '<span class="chip ' + (k.found ? 'hit' : 'miss') + '">' + h(k.term) + (k.found ? where(k) : '') + '</span>').join('') + '</div>' +
         checkList(checksOf(['offer'])) + '</div>';
     } else html += '<div class="sheet"><h3>Coincidencia con una oferta</h3><p class="lede">Pega una oferta en el panel de la izquierda y pulsa «Analizar CV» para ver qué palabras clave te faltan, si cumples los años de experiencia y los idiomas que pide.</p></div>';
-    html += '<div class="sheet"><h3>Texto extraído</h3><p class="lede">Así ve tu CV un programa: texto sin formato. Si algo sale desordenado o falta aquí, un ATS tendrá el mismo problema. Los encabezados reconocidos aparecen en azul.</p><details><summary>Ver el texto extraído (' + r.lines + ' líneas)</summary><pre class="extract">' + extractedPreview() + '</pre></details></div>';
+    html += '<div class="sheet"><h3>Texto extraído</h3><p class="lede">Así ve tu CV un programa: texto sin formato. Si algo sale desordenado o falta aquí, un ATS tendrá el mismo problema. Los encabezados reconocidos aparecen en azul.</p><details' + (state.meta && state.meta.columns ? ' open' : '') + '><summary>Ver el texto extraído (' + r.lines + ' líneas)</summary><pre class="extract">' + extractedPreview() + '</pre></details></div>';
     $('#v-ats').innerHTML = html;
   }
 
@@ -3150,7 +3332,14 @@ window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsabl
   const altLang = () => origLang() === 'en' ? 'es' : 'en';
   const dictFrom = () => origLang() === 'en' ? 'en' : 'es';
   function dEdit() { return state.dv !== 'orig' && state.trans[state.dv] ? state.trans[state.dv] : state.edit; }
-  function tEdit() { return state.tpl.lang !== origLang() && state.trans[state.tpl.lang] ? state.trans[state.tpl.lang] : state.edit; }
+  function baseEdit() { return state.tpl.lang !== origLang() && state.trans[state.tpl.lang] ? state.trans[state.tpl.lang] : state.edit; }
+  // CV mejorado: arreglos automáticos sin IA sobre la versión elegida (se puede desactivar en la plantilla)
+  function improved() {
+    const lang = state.tpl.lang !== origLang() && state.trans[state.tpl.lang] ? state.tpl.lang : origLang();
+    const terms = state.r && state.r.offer ? state.r.offer.keywords.map(k => k.term) : [];
+    return window.CVImprove.improve(baseEdit(), { lang: lang === 'en' ? 'en' : 'es', offerTerms: terms });
+  }
+  function tEdit() { return state.tpl.improve === false ? baseEdit() : improved().edit; }
   const allVersions = () => [state.edit].concat(Object.values(state.trans));
   function createTrans(lang) {
     if (!state.trans[lang]) state.trans[lang] = TR.create(state.edit, dictFrom(), lang);
@@ -3376,7 +3565,13 @@ window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsabl
     const styles = [['cronologico', 'Cronológico ATS (una columna)'], ['hibrido', 'Combinado (competencias + cronológico)'], ['resume_us', 'Résumé EE. UU.'], ['lebenslauf', 'Lebenslauf (Alemania, Austria, Suiza)'], ['europass', 'Tipo Europass']];
     const langs = [['es', 'Español'], ['en', 'Inglés'], ['de', 'Alemán'], ['fr', 'Francés'], ['it', 'Italiano'], ['pt', 'Portugués']];
     const selfhost = BUILD === 'selfhost';
-    $('#v-plantilla').innerHTML = '<div class="sheet"><h3>Tu CV en formato compatible con ATS</h3><p class="lede">Generado con los datos de «Datos para copiar»: una columna, encabezados estándar, sin tablas ni iconos. Cópialo en Word o Google Docs y ajusta la tipografía si quieres; la estructura ya está pensada para los filtros.</p>' +
+    const imp = state.tpl.improve === false ? null : improved();
+    const chg = imp ? imp.changes : [];
+    const impHtml = '<label class="field small" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="tplImprove"' + (imp ? ' checked' : '') + '> Aplicar mejoras automáticas' + (imp ? ' (' + chg.length + (chg.length === 1 ? ' cambio' : ' cambios') + ')' : '') + '</label>' +
+      (imp ? '<div class="callout warn improve-note"><strong>Revisa el resultado antes de enviarlo.</strong> Las mejoras se hacen de forma automática, sin IA: no inventan nada, pero la lectura del CV y las reformulaciones pueden fallar. Comprueba que no falta ningún dato y que cada línea dice lo que quieres.' +
+        (chg.length ? '<details class="improve-list"><summary>Qué hemos cambiado (' + chg.length + ')</summary><ul>' + chg.map(c => '<li><strong>' + h(c.what) + ':</strong> ' + h(c.detail) + (c.before ? '<br><span class="muted"><s>' + h(c.before) + '</s></span> → ' + h(c.after) : '') + '</li>').join('') + '</ul></details>' : '<p class="small">Tu CV no necesitaba cambios automáticos: la mejora está en el formato de una columna.</p>') +
+        (imp.pending.length ? '<details class="improve-list" open><summary>Lo que tienes que completar tú (' + imp.pending.length + ')</summary><ul>' + imp.pending.map(x => '<li>' + h(x) + '</li>').join('') + '</ul></details>' : '') + '</div>' : '');
+    $('#v-plantilla').innerHTML = '<div class="sheet"><h3>Tu CV mejorado, en formato compatible con ATS</h3><p class="lede">Hecho con los datos de «Datos para copiar»: una columna, encabezados estándar, sin tablas ni iconos, y con arreglos automáticos de contenido. Descárgalo en PDF o Word, o cópialo en Google Docs y ajusta la tipografía si quieres.</p>' + impHtml +
       '<div class="tplctl"><div class="field"><label class="label" for="tplStyle">Modelo</label><select id="tplStyle">' + styles.map(([k, v]) => '<option value="' + k + '"' + (k === state.tpl.style ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
       '<div class="field"><label class="label" for="tplLang">Idioma del CV</label><select id="tplLang">' + langs.map(([k, v]) => '<option value="' + k + '"' + (k === state.tpl.lang ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
       (state.edit.driving ? '<label class="field small" style="flex-direction:row;align-items:center;gap:8px;padding-top:20px"><input type="checkbox" id="tplDriving" checked> Incluir carnet de conducir</label>' : '') + '</div>' +
@@ -3392,6 +3587,7 @@ window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsabl
     function bindLangNote() { $$('#langNote [data-gotrans]').forEach(b => b.addEventListener('click', () => { createTrans(b.dataset.gotrans); renderDatos(); renderPlantilla(); go('datos'); const p = $('#v-datos .trpanel'); if (p) p.scrollIntoView({ block: 'center' }); })); }
     bindLangNote();
     if ($('#tplDriving')) $('#tplDriving').addEventListener('change', updatePreview);
+    $('#tplImprove').addEventListener('change', e => { state.tpl.improve = e.target.checked; renderPlantilla(); scheduleSave(); });
     $('#tplCopy').addEventListener('click', () => copyText(T.toText(T.blocks(tEdit(), tplOpts()))));
     $('#tplRich').addEventListener('click', () => {
       const B = T.blocks(tEdit(), tplOpts());
@@ -3602,7 +3798,7 @@ window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsabl
       '<div><strong>Encaje y puntuación ATS</strong><p>Cada requisito, marcado como «cumple», «parcial» o «no cumple», con la puntuación ATS antes y después de adaptar el CV.</p></div></div>' +
       '<p class="small"><strong>Cada compra incluye ' + PRO.max + ' informes durante 30 días</strong>, para la misma oferta o para otras, con este CV o con otro.</p>' +
       '<div class="tablewrap"><table class="cmp pro-cmp"><thead><tr><th></th><th>Gratis</th><th>Informe Pro</th></tr></thead><tbody>' +
-      [['Puntuación ATS, puntos fuertes y débiles', 1, 1], ['Coincidencia de palabras clave con ofertas', 1, 1], ['Datos para copiar y CV en formato ATS', 1, 1], ['Versión en inglés (traducción manual)', 1, 1], ['CV reescrito para una oferta concreta', 0, 1], ['Carta de presentación personalizada', 0, 1], ['Encaje requisito a requisito y ATS antes/después', 0, 1], ['Resultado en español o en inglés', 0, 1]]
+      [['Puntuación ATS, puntos fuertes y débiles', 1, 1], ['Coincidencia de palabras clave con ofertas', 1, 1], ['Datos para copiar y CV mejorado sin IA', 1, 1], ['Versión en inglés (traducción manual)', 1, 1], ['CV reescrito para una oferta concreta', 0, 1], ['Carta de presentación personalizada', 0, 1], ['Encaje requisito a requisito y ATS antes/después', 0, 1], ['Resultado en español o en inglés', 0, 1]]
         .map(([t, a, b]) => '<tr><td>' + t + '</td><td>' + (a ? '<span class="yes">Sí</span>' : '<span class="no">—</span>') + '</td><td>' + (b ? '<span class="yes">Sí</span>' : '—') + '</td></tr>').join('') +
       '</tbody></table></div></div>';
     v.innerHTML = hero + '<div class="sheet"><h3>' + (cr ? 'Nuevo informe' : 'Prepara tu informe') + '</h3>' + purchaseBox() +
@@ -3969,7 +4165,7 @@ window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsabl
         cvGate(res.text, res.meta, file.name);
         applyDoc(res.text, res.meta, file.name);
       });
-      setStatus(res.text.trim().length < 300 ? '«' + file.name + '» leído, pero casi sin texto: revisa la sección «ATS e IA».' : '«' + file.name + '» analizado. El archivo no ha salido de tu navegador.', res.text.trim().length < 300 ? 'err' : '');
+      setStatus(res.text.trim().length < 300 ? '«' + file.name + '» leído, pero casi sin texto: revisa la sección «ATS e IA».' : '«' + file.name + '» analizado' + (res.meta.columns ? ' (diseño a columnas: revisa el aviso del resumen)' : '') + '. El archivo no ha salido de tu navegador.', res.text.trim().length < 300 ? 'err' : '');
     } catch (e) {
       if (e === notCvSignal) showNotCv();
       else {
