@@ -18,7 +18,7 @@ PRO_ACTIVO = False
 
 # Clave de IndexNow (aviso a Bing de páginas nuevas). Se publica en /<clave>.txt; la usa scripts/indexnow.py.
 # Fecha de la última revisión de las páginas legales (lastmod del sitemap).
-LEGAL_DATE = '2026-11-26'
+LEGAL_DATE = '2026-12-10'
 
 INDEXNOW_KEY = '731511b0d56ff10fefbd4bc6a2eec62f'
 
@@ -106,7 +106,7 @@ ART_LIBS = ART_LIBS[:-2] + """,
 
 SELF_LIBS = """window.CV_BUILD = 'selfhost';
 window.CV_PRO = %s;
-""" % ('true' if PRO_ACTIVO else 'false') + """window.CV_LEGAL_LINKS = [['Aviso legal', 'aviso-legal.html'], ['Privacidad', 'privacidad.html'], ['Términos de uso', 'terminos.html'], ['Condiciones de venta', 'condiciones.html'], ['Código en GitHub', 'https://github.com/nazarbk']];
+""" % ('true' if PRO_ACTIVO else 'false') + """window.CV_LEGAL_LINKS = [['Aviso legal', 'aviso-legal.html'], ['Privacidad', 'privacidad.html'], ['Cookies', 'privacidad.html#cookies'], ['Términos de uso', 'terminos.html'], ['Condiciones de venta', 'condiciones.html'], ['Código en GitHub', 'https://github.com/nazarbk']];
 window.CV_AUTHOR = { name: 'Nazar Blanco Kataran', email: 'nazarblanco@gmail.com' };
 window.CV_LIBS = {
   pdfjs: async function () {
@@ -229,6 +229,7 @@ def _chrome():
     import re as _r
     header = _r.search(r'<header class="lp-top">.*?</header>', body, _r.S).group(0)
     footer = _r.search(r'<footer class="lp-foot">.*?</footer>', body, _r.S).group(0)
+    header = pro(header); footer = pro(footer)
     header = header.replace('<a class="lp-btn lp-btn-ghost lp-nav-cta" href="analizador.html">Abrir el analizador</a>', '<a class="lp-btn lp-btn-primary lp-nav-cta" href="analizador.html">Analizar mi CV gratis</a>')
     return _abs_links(header), _abs_links(footer)
 
@@ -260,7 +261,7 @@ def build_guides(out):
         path = 'guias/%s.html' % g['slug']
         others = [o for o in gs if o['slug'] != g['slug']]
         toc = '<nav class="toc-box" aria-label="Contenido"><strong>En esta guía</strong><ol>' + ''.join('<li><a href="#%s">%s</a></li>' % (i, t) for i, t in g['toc']) + '</ol></nav>'
-        cta = ('<aside class="cta-box"><h2>Comprueba tu CV gratis</h2><p>El Analizador de CV revisa tu currículum como lo haría un ATS y te dice qué arreglar, por prioridad. Se analiza en tu navegador: no se sube a ningún servidor.</p>'
+        cta = ('<aside class="cta-box"><h2>Comprueba tu CV gratis</h2><p>El Analizador de CV revisa tu currículum con comprobaciones que hacen muchos ATS, te da una puntuación orientativa y te dice qué arreglar, por prioridad. Se analiza en tu navegador: no se sube a ningún servidor.</p>'
                '<div class="lp-cta"><a class="lp-btn lp-btn-primary" href="/analizador.html">Analizar mi CV gratis</a>' + ('<a class="lp-btn lp-btn-ghost" href="/analizador.html#pro">Ver el Informe Pro</a>' if PRO_ACTIVO else '') + '</div></aside>')
         rel = '<section class="related"><h2>Otras guías</h2><ul>' + ''.join('<li><a href="/guias/%s.html">%s</a></li>' % (o['slug'], o['h1']) for o in others) + '</ul></section>'
         main = ('<main id="main" class="lp-article"><nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">›</span><a href="/guias/">Guías</a><span aria-hidden="true">›</span><span>%s</span></nav>'
@@ -306,6 +307,9 @@ def copy_assets(out):
 
 def build_selfhost():
     out = os.path.join(DIST, 'selfhost')
+    # en el sitio autoalojado las librerías se sirven desde el propio dominio
+    markup_self = markup.replace('desde una CDN pública la primera vez que las necesita', 'desde este mismo sitio la primera vez que las necesita')
+    assert markup_self != markup
     if os.path.exists(out): shutil.rmtree(out)
     os.makedirs(os.path.join(out, 'vendor'))
     shutil.copy(os.path.join(VENDOR_PDF, 'pdf.min.mjs'), os.path.join(out, 'vendor'))
@@ -322,13 +326,13 @@ def build_selfhost():
     html = ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n'
             '<title>Analizador de CV · Análisis ATS en tu navegador</title>\n<meta name="description" content="%s">\n%s%s'
-            '<style>\n%s%s\n</style>\n</head>\n<body>\n%s\n%s\n</body>\n</html>\n') % (csp, TOOL_DESC, icon_links(), seo_meta('Analizador de CV · Análisis ATS en tu navegador', TOOL_DESC, 'analizador.html'), base_css, css, markup, '\n'.join('<script>\n' + s + '\n</script>' for s in ss))
+            '<style>\n%s%s\n</style>\n</head>\n<body>\n%s\n%s\n</body>\n</html>\n') % (csp, TOOL_DESC, icon_links(), seo_meta('Analizador de CV · Análisis ATS en tu navegador', TOOL_DESC, 'analizador.html'), base_css, css, markup_self, '\n'.join('<script>\n' + s + '\n</script>' for s in ss))
     open(os.path.join(out, 'analizador.html'), 'w', encoding='utf-8').write(html)
     build_landing(out, base_css)
     build_guides(out)
     copy_assets(out)
     for fn, (title, body) in PAGES.items():
-        open(os.path.join(out, fn), 'w', encoding='utf-8').write(PAGE_TPL.format(title=title, body=body, icons=icon_links(), canonical=SITE_URL + '/' + fn))
+        open(os.path.join(out, fn), 'w', encoding='utf-8').write(PAGE_TPL.format(title=title, body=pro(body), icons=icon_links(), canonical=SITE_URL + '/' + fn))
     headers = """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

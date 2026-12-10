@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KC+MwGJ6sSaGhXXtJ4mtKa51zjBd1PajdoIajjZRRNw=' 'sha256-vErOWfFCS6tONMB8KuY4YEg7UGsIWRiHofBIkASF9Ec=' 'sha256-V06nvUNdDen7C+T0/SV/Jt4TpI81aA8buJu7clbST3Q=' 'sha256-WA0m2sat22C6qI/XSl8pF38NwZVZvD85b7yyZ8NNSxo=' 'sha256-LBr8HeeNJT4mYEEJxiC4EYFl7gikZReRHAQFsjZqdzM=' 'sha256-SCtL+geQ46PUFQUMYOuTGT4jluDe/nxUvw2Hw55G6LU=' 'sha256-E66ZBeM7Nf64ksLYQ7Sdmi7fHEbH86Dkfq+Qn9QjMdM=' 'sha256-zudiffOxlMr9S7YwEKnyyvmHY5GvtHeEMwE4jK+9jOY=' 'sha256-3IlKGX73YTEuPtmJg0sQFGHDFT85VoTCZHvEGv2p2Ws='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MvYUedkITBqTe1I2Lmijso+llmZNEnOtbkxkaF4ZgZA=' 'sha256-vErOWfFCS6tONMB8KuY4YEg7UGsIWRiHofBIkASF9Ec=' 'sha256-V06nvUNdDen7C+T0/SV/Jt4TpI81aA8buJu7clbST3Q=' 'sha256-WA0m2sat22C6qI/XSl8pF38NwZVZvD85b7yyZ8NNSxo=' 'sha256-LBr8HeeNJT4mYEEJxiC4EYFl7gikZReRHAQFsjZqdzM=' 'sha256-SCtL+geQ46PUFQUMYOuTGT4jluDe/nxUvw2Hw55G6LU=' 'sha256-E66ZBeM7Nf64ksLYQ7Sdmi7fHEbH86Dkfq+Qn9QjMdM=' 'sha256-zudiffOxlMr9S7YwEKnyyvmHY5GvtHeEMwE4jK+9jOY=' 'sha256-/nIGBQElQPypaHQPi/juA5n3iDZYtd2w7qBSVFrj7tk='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Analizador de CV · Análisis ATS en tu navegador</title>
 <meta name="description" content="Analiza gratis tu CV en el navegador, sin subirlo a ningún servidor: compatibilidad ATS, puntos fuertes y débiles, encaje con ofertas y CV en PDF o Word.">
@@ -517,7 +517,7 @@ details.orig p { margin-top: 4px; padding: 6px 9px; background: var(--sheet); bo
 <header class="top">
   <div class="wrap">
     <div class="brand">Analizador <span>de CV</span></div>
-    <div class="tagline">Análisis privado: tu CV se procesa en este navegador y no se envía ni se guarda.</div>
+    <div class="tagline">Análisis privado: tu CV se procesa en este navegador y no se envía a ningún servidor.</div>
     <nav aria-label="Información">
       <a href="#privacidad" data-goto="privacidad">Privacidad y uso</a>
     </nav>
@@ -648,7 +648,7 @@ details.orig p { margin-top: 4px; padding: 6px 9px; background: var(--sheet); bo
           <li>Las versiones que comparas se conservan solo mientras la página está abierta, salvo que actives el guardado.</li>
           <li id="handoffNote" hidden>Si eliges tu CV en la página principal, el archivo pasa al analizador a través del almacenamiento local del navegador y se borra en cuanto se abre.</li>
           <li>La versión del CV en otro idioma se prepara con un diccionario dentro de tu navegador. Si copias los textos a un traductor o a un asistente de IA para traducir el resto, esos textos sí salen hacia ese servicio: elige uno de confianza.</li>
-          <li id="cdnNote">Para leer PDF y DOCX y generar el PDF del CV, el navegador descarga librerías de código abierto (pdf.js, JSZip y pdf-lib) desde una CDN pública la primera vez que las necesita. Esa descarga no incluye ningún dato de tu CV.</li>
+          <li id="cdnNote">Para leer PDF y DOCX y generar el PDF del CV, el navegador descarga librerías de código abierto (pdf.js, JSZip y pdf-lib) desde este mismo sitio la primera vez que las necesita. Esa descarga no incluye ningún dato de tu CV.</li>
         </ul>
         <h4>Cómo funciona el análisis</h4>
         <ul>
@@ -659,7 +659,7 @@ details.orig p { margin-top: 4px; padding: 6px 9px; background: var(--sheet); bo
         <h4>Uso previsto</h4>
         <ul>
           <li>Está pensada para que <strong>cada persona revise su propio CV</strong>. Si analizas el CV de otra persona, hazlo con su consentimiento.</li>
-          <li>No debe usarse para puntuar, ordenar o descartar candidaturas de terceros. Ese uso entra en la categoría de alto riesgo del Reglamento europeo de IA (anexo III, empleo), cuyas obligaciones se aplican desde el 2 de diciembre de 2027, y además requeriría supervisión humana y evaluación de sesgos.</li>
+          <li>No debe usarse para puntuar, ordenar o descartar candidaturas de terceros. Los sistemas de IA usados en selección de personal pueden considerarse de alto riesgo según el Reglamento europeo de IA (anexo III, empleo), y un uso así requeriría además supervisión humana y evaluación de sesgos.</li>
         </ul>
         <h4>Información legal</h4>
         <p class="muted small" id="legalOwner">Responsable del sitio, aviso legal y política de privacidad: consulta los enlaces del pie de página.</p>
@@ -679,7 +679,7 @@ details.orig p { margin-top: 4px; padding: 6px 9px; background: var(--sheet); bo
 <script>
 window.CV_BUILD = 'selfhost';
 window.CV_PRO = false;
-window.CV_LEGAL_LINKS = [['Aviso legal', 'aviso-legal.html'], ['Privacidad', 'privacidad.html'], ['Términos de uso', 'terminos.html'], ['Condiciones de venta', 'condiciones.html'], ['Código en GitHub', 'https://github.com/nazarbk']];
+window.CV_LEGAL_LINKS = [['Aviso legal', 'aviso-legal.html'], ['Privacidad', 'privacidad.html'], ['Cookies', 'privacidad.html#cookies'], ['Términos de uso', 'terminos.html'], ['Condiciones de venta', 'condiciones.html'], ['Código en GitHub', 'https://github.com/nazarbk']];
 window.CV_AUTHOR = { name: 'Nazar Blanco Kataran', email: 'nazarblanco@gmail.com' };
 window.CV_LIBS = {
   pdfjs: async function () {
@@ -3224,7 +3224,7 @@ window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsabl
       ['Perfil', r.familyLabel.charAt(0).toUpperCase() + r.familyLabel.slice(1)]
     ].map(([k, v]) => '<div class="fact"><span class="label">' + k + '</span><b>' + h(v) + '</b></div>').join('');
     const nb = r.checks.filter(c => c.status === 'bad').length, nw = r.checks.filter(c => c.status === 'warn').length;
-    $('#scoreboard').innerHTML = '<span class="label">Puntuación global</span><div class="big num">' + r.total + '<small>/100</small></div><div class="word">' + gradeWord(r.total) + '</div>' +
+    $('#scoreboard').innerHTML = '<span class="label">Puntuación orientativa</span><div class="big num">' + r.total + '<small>/100</small></div><div class="word">' + gradeWord(r.total) + '</div>' +
       '<div class="meter" role="img" aria-label="' + r.total + ' de 100"><i class="' + barCls(r.total) + '" style="width:' + r.total + '%"></i></div>' +
       '<div class="counts"><span><b class="num">' + nb + '</b> críticos</span><span><b class="num">' + nw + '</b> mejorables</span></div>' +
       '<div class="ctx">' + h(r.country.name) + ' · ' + h(r.company.name) + (r.offer ? ' · con oferta' : '') + '<br>' + today + '</div>';
@@ -4161,6 +4161,8 @@ window.CV_SAMPLE = {"text": "CURRICULUM VITAE\nLucía Martín Ferrer\nResponsabl
     try {
       await withLoading('file', file.name, 1300, async step => {
         res = await window.CVExtract.fromFile(file);
+        // un archivo vacío o un TXT sin texto no se puede analizar (un PDF escaneado sí: el informe explica que no tiene texto)
+        if (file.size === 0 || (res.meta.fileType === 'txt' && !String(res.text || '').trim())) throw new Error('El archivo está vacío. Elige otro o pega el texto de tu CV.');
         step(1); await frame();
         cvGate(res.text, res.meta, file.name);
         applyDoc(res.text, res.meta, file.name);
