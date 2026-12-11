@@ -139,7 +139,7 @@
       ['Perfil', r.familyLabel.charAt(0).toUpperCase() + r.familyLabel.slice(1)]
     ].map(([k, v]) => '<div class="fact"><span class="label">' + k + '</span><b>' + h(v) + '</b></div>').join('');
     const nb = r.checks.filter(c => c.status === 'bad').length, nw = r.checks.filter(c => c.status === 'warn').length;
-    $('#scoreboard').innerHTML = '<span class="label">Puntuación global</span><div class="big num">' + r.total + '<small>/100</small></div><div class="word">' + gradeWord(r.total) + '</div>' +
+    $('#scoreboard').innerHTML = '<span class="label">Puntuación orientativa</span><div class="big num">' + r.total + '<small>/100</small></div><div class="word">' + gradeWord(r.total) + '</div>' +
       '<div class="meter" role="img" aria-label="' + r.total + ' de 100"><i class="' + barCls(r.total) + '" style="width:' + r.total + '%"></i></div>' +
       '<div class="counts"><span><b class="num">' + nb + '</b> críticos</span><span><b class="num">' + nw + '</b> mejorables</span></div>' +
       '<div class="ctx">' + h(r.country.name) + ' · ' + h(r.company.name) + (r.offer ? ' · con oferta' : '') + '<br>' + today + '</div>';
@@ -1076,6 +1076,8 @@
     try {
       await withLoading('file', file.name, 1300, async step => {
         res = await window.CVExtract.fromFile(file);
+        // un archivo vacío o un TXT sin texto no se puede analizar (un PDF escaneado sí: el informe explica que no tiene texto)
+        if (file.size === 0 || (res.meta.fileType === 'txt' && !String(res.text || '').trim())) throw new Error('El archivo está vacío. Elige otro o pega el texto de tu CV.');
         step(1); await frame();
         cvGate(res.text, res.meta, file.name);
         applyDoc(res.text, res.meta, file.name);

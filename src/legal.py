@@ -13,9 +13,9 @@ PAGES = {
 <li>Email de contacto: <a href="mailto:nazarblanco@gmail.com">nazarblanco@gmail.com</a></li>
 </ul>
 <h2>Objeto</h2>
-<p>Este sitio ofrece una herramienta gratuita que permite a cada persona analizar su propio currículum en su navegador y obtener recomendaciones orientativas de mejora, y un informe de pago (Informe Pro) que adapta el CV a una oferta concreta. La contratación del Informe Pro se rige por las <a href="condiciones.html">condiciones de venta</a>.</p>
+<p>Este sitio ofrece una herramienta gratuita que permite a cada persona analizar su propio currículum en su navegador y obtener recomendaciones orientativas de mejora<!--PRO-->, y un informe de pago (Informe Pro) que adapta el CV a una oferta concreta. La contratación del Informe Pro se rige por las <a href="condiciones.html">condiciones de venta</a><!--/PRO-->.</p>
 <h2>Responsabilidad</h2>
-<p>Los resultados se generan automáticamente, mediante reglas en el análisis gratuito y con inteligencia artificial en el Informe Pro, y tienen carácter orientativo. No constituyen asesoramiento profesional ni garantizan resultados en ningún proceso de selección. El titular no se responsabiliza de las decisiones que se tomen a partir de ellos.</p>
+<p>Los resultados se generan automáticamente, mediante reglas en el análisis gratuito<!--PRO--> y con inteligencia artificial en el Informe Pro<!--/PRO-->, y tienen carácter orientativo. No constituyen asesoramiento profesional ni garantizan resultados en ningún proceso de selección. El titular no se responsabiliza de las decisiones que se tomen a partir de ellos.</p>
 <h2>Propiedad intelectual</h2>
 <p>El diseño y el código propio del sitio pertenecen al titular. Las librerías de terceros se usan conforme a sus licencias: pdf.js (Apache License 2.0, Mozilla Foundation), JSZip (licencia MIT) y pdf-lib (licencia MIT). El código fuente propio se publica con licencia MIT.</p>
 <h2>Legislación aplicable</h2>
@@ -23,19 +23,26 @@ PAGES = {
 """),
 "privacidad.html": ("Política de privacidad", """
 <h2>Resumen</h2>
-<p><strong>En el análisis gratuito, tu CV no se envía a ningún servidor.</strong> El archivo se lee y se analiza dentro de tu navegador y desaparece al cerrar o recargar la página. No usamos cookies, analítica ni publicidad.</p>
-<p><strong>Solo si compras el Informe Pro</strong>, y después de aceptarlo expresamente, se envía a un proveedor de inteligencia artificial el texto de tu CV, sin tu nombre ni tus datos de contacto, junto con la oferta que pegas. Los detalles están en el apartado <a href="#informe-pro">Informe Pro</a>.</p>
+<p><strong>En el análisis gratuito, tu CV no se envía a ningún servidor.</strong> El archivo se lee y se analiza dentro de tu navegador y desaparece al cerrar o recargar la página, salvo que actives el guardado local. No usamos cookies, analítica ni publicidad; sí usamos el almacenamiento local de tu navegador para lo que se explica en <a href="#cookies">Cookies y almacenamiento local</a>.</p>
+<!--PRO--><p><strong>Solo si compras el Informe Pro</strong>, y después de aceptarlo expresamente, se envía a un proveedor de inteligencia artificial el texto de tu CV, sin tu nombre ni tus datos de contacto, junto con la oferta que pegas. Los detalles están en el apartado <a href="#informe-pro">Informe Pro</a>.</p><!--/PRO-->
 <h2>Responsable</h2>
 <p>Nazar Blanco Kataran. Contacto: <a href="mailto:nazarblanco@gmail.com">nazarblanco@gmail.com</a>.</p>
 <h2>Qué datos tratamos</h2>
 <ul>
 <li><strong>Contenido del CV en el análisis gratuito:</strong> no lo recibimos ni lo almacenamos. Todo el procesamiento ocurre en tu dispositivo.</li>
-<li><strong>Datos técnicos de conexión:</strong> como cualquier sitio web, el servicio de alojamiento (Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, EE. UU.) registra la dirección IP, la fecha y la página solicitada para entregar el sitio y protegerlo frente a abusos. Base jurídica: interés legítimo (art. 6.1.f RGPD). Netlify actúa como encargado del tratamiento conforme a su acuerdo de tratamiento de datos (art. 28 RGPD) y conserva esos registros el tiempo que establece su política de privacidad. El titular no usa esos registros para identificar a nadie.</li>
+<li><strong>Datos técnicos de conexión:</strong> como cualquier sitio web, el servicio de alojamiento (Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, EE. UU.) registra la dirección IP, la fecha y la página solicitada para entregar el sitio y protegerlo frente a abusos. Base jurídica: interés legítimo (art. 6.1.f RGPD). Netlify actúa como encargado del tratamiento conforme a su acuerdo de tratamiento de datos (art. 28 RGPD). Criterio de conservación: esos registros se guardan solo el tiempo necesario para servir el sitio y detectar abusos, y después se eliminan; el titular no los descarga, no los guarda por su cuenta ni los usa para identificar a nadie.</li>
 <li><strong>Subida desde la página principal:</strong> si eliges tu CV en la página de inicio, el archivo se deja un instante en el almacenamiento local de tu navegador (IndexedDB) para abrirlo en el analizador, que lo borra en cuanto lo lee. Si no se abre, se descarta a los 10 minutos la próxima vez que entres en el analizador. No se transmite a ningún servidor.</li>
 <li><strong>Preferencias locales:</strong> el país y el tipo de empresa que eliges se guardan solo en el almacenamiento local de tu navegador para recordarlos. Puedes borrarlos desde la configuración del navegador. No se transmiten.</li>
 <li><strong>Guardado opcional de tu trabajo:</strong> solo si activas «Guardar mi trabajo», el texto de tu CV, las ofertas que pegas, tus cambios y las versiones se guardan en el almacenamiento local de tu navegador para que puedas recuperarlos. No se transmiten a ningún servidor. Base jurídica: tu consentimiento, que puedes retirar en cualquier momento desactivando la opción o pulsando «Borrar datos guardados», lo que elimina esos datos de inmediato.</li>
 </ul>
-<h2 id="informe-pro">Informe Pro (de pago)</h2>
+<h2 id="cookies">Cookies y almacenamiento local</h2>
+<p>Esta web no instala cookies. Sí guarda algunos datos en el almacenamiento local de tu navegador (localStorage e IndexedDB), que nunca se envían a ningún servidor:</p>
+<ul>
+<li><strong>CV subido desde la página de inicio</strong> (IndexedDB): se borra en cuanto el analizador lo lee, o a los 10 minutos si no se abre.</li>
+<li><strong>Preferencias</strong> (país y tipo de empresa): hasta que las borres desde la configuración del navegador.</li>
+<li><strong>Guardado opcional de tu trabajo</strong>: solo si lo activas, y hasta que lo desactives o pulses «Borrar datos guardados».</li>
+</ul>
+<!--PRO--><h2 id="informe-pro">Informe Pro (de pago)</h2>
 <ul>
 <li><strong>Qué se envía:</strong> el texto de tu CV estructurado (titular, perfil, experiencia, proyectos, formación, habilidades, idiomas y certificaciones), sin tu nombre, email, teléfono, enlaces ni ubicación, junto con la oferta que pegas y el idioma elegido.</li>
 <li><strong>Para qué:</strong> generar el informe que has comprado: el CV adaptado a la oferta, la carta de presentación y el análisis de encaje. Base jurídica: la ejecución del contrato que solicitas (art. 6.1.b RGPD). Además, te pedimos que lo aceptes expresamente antes de pagar.</li>
@@ -44,8 +51,8 @@ PAGES = {
 <li><strong>En tu navegador:</strong> mientras pagas, el CV y la oferta se guardan en el almacenamiento local de tu navegador (IndexedDB) para no perderlos al volver de la pasarela. También se guardan ahí el código de tu compra (para saber cuántos informes te quedan) y los informes generados, para que puedas volver a verlos. Puedes borrar cada informe con «Borrar este informe»; borrar los datos del sitio en tu navegador elimina todo, y la compra se puede recuperar con su enlace.</li>
 <li><strong>Tus derechos:</strong> como no conservamos el contenido de tu CV ni del informe, no podemos facilitarlo ni modificarlo después; para cualquier consulta sobre tu pedido, escribe a <a href="mailto:nazarblanco@gmail.com">nazarblanco@gmail.com</a>.</li>
 </ul>
-<h2>Transferencias internacionales</h2>
-<p>Netlify tiene su sede en Estados Unidos, por lo que los datos técnicos de conexión pueden tratarse fuera del Espacio Económico Europeo. Netlify, Inc. está adherida al Marco de Privacidad de Datos UE-EE. UU. (decisión de adecuación de la Comisión Europea de 10 de julio de 2023) y, además, aplica las cláusulas contractuales tipo de la Comisión Europea (Decisión de Ejecución 2021/914). En el análisis gratuito, el contenido de tu CV no se transfiere, porque nunca sale de tu navegador. En el Informe Pro, el texto del CV (sin datos de contacto) y la oferta se envían a Anthropic, PBC, en EE. UU., con las garantías de su acuerdo de tratamiento de datos (cláusulas contractuales tipo de la Comisión Europea, art. 46 RGPD). Stripe trata los datos del pago según su propia política de privacidad.</p>
+<!--/PRO--><h2>Transferencias internacionales</h2>
+<p>Netlify tiene su sede en Estados Unidos, por lo que los datos técnicos de conexión pueden tratarse fuera del Espacio Económico Europeo. Netlify, Inc. está adherida al Marco de Privacidad de Datos UE-EE. UU. (decisión de adecuación de la Comisión Europea de 10 de julio de 2023) y, además, aplica las cláusulas contractuales tipo de la Comisión Europea (Decisión de Ejecución 2021/914). En el análisis gratuito, el contenido de tu CV no se transfiere, porque nunca sale de tu navegador.<!--PRO--> En el Informe Pro, el texto del CV (sin datos de contacto) y la oferta se envían a Anthropic, PBC, en EE. UU., con las garantías de su acuerdo de tratamiento de datos (cláusulas contractuales tipo de la Comisión Europea, art. 46 RGPD). Stripe trata los datos del pago según su propia política de privacidad.<!--/PRO--></p>
 <h2>Tus derechos</h2>
 <p>Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:nazarblanco@gmail.com">nazarblanco@gmail.com</a>. Si consideras que no se han atendido, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).</p>
 <h2>Datos de terceros</h2>
@@ -53,6 +60,7 @@ PAGES = {
 <p class="small">Última actualización: 30 de octubre de 2026</p>
 """),
 "condiciones.html": ("Condiciones de venta del Informe Pro", """
+<!--PRO--><!--NOPRO--><p><strong>El Informe Pro no está disponible ahora mismo</strong>: no se puede comprar. Estas condiciones se aplicarán cuando se active.</p><!--/PRO-->
 <h2>Quién presta el servicio</h2>
 <p>Nazar Blanco Kataran, NIF """ + TITULAR_NIF + """, con domicilio en """ + TITULAR_DOMICILIO + """. Contacto: <a href="mailto:nazarblanco@gmail.com">nazarblanco@gmail.com</a>.</p>
 <p>El pago se realiza a través de Stripe, que actúa como vendedor registrado (merchant of record): cobra el importe, emite la factura o el recibo a tu nombre y declara los impuestos de la venta. Al pagar aceptas también las condiciones que Stripe te muestra en su página de pago.</p>
@@ -84,10 +92,10 @@ PAGES = {
 """),
 "terminos.html": ("Términos de uso", """
 <h2>Uso permitido</h2>
-<p>La herramienta está pensada para que cada persona revise su propio currículum. El análisis es gratuito y de uso personal. El Informe Pro es de pago y se rige además por las <a href="condiciones.html">condiciones de venta</a>.</p>
+<p>La herramienta está pensada para que cada persona revise su propio currículum. El análisis es gratuito y de uso personal.<!--PRO--> El Informe Pro es de pago y se rige además por las <a href="condiciones.html">condiciones de venta</a>.<!--/PRO--></p>
 <h2>Uso no permitido</h2>
 <ul>
-<li>Usarla para puntuar, ordenar, filtrar o descartar candidaturas de terceras personas en procesos de selección. Ese uso convertiría la herramienta en un sistema de IA de alto riesgo según el Reglamento (UE) 2024/1689 (anexo III, punto 4), con obligaciones específicas para quien lo despliegue.</li>
+<li>Usarla para puntuar, ordenar, filtrar o descartar candidaturas de terceras personas en procesos de selección. Los sistemas de IA usados para estos fines pueden considerarse de alto riesgo según el Reglamento (UE) 2024/1689 (anexo III, punto 4), con obligaciones específicas para quien lo despliegue.</li>
 <li>Analizar documentos de otras personas sin su consentimiento.</li>
 <li>Intentar alterar el funcionamiento del sitio o usarlo con fines ilícitos.</li>
 </ul>
