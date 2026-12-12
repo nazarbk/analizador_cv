@@ -147,9 +147,9 @@ def build_artifact():
     open(p, 'w', encoding='utf-8').write(html)
     return p, len(html.encode())
 
-TOOL_DESC = 'Analiza gratis tu CV en el navegador, sin subirlo a ningún servidor: compatibilidad ATS, puntos fuertes y débiles, encaje con ofertas y CV en PDF o Word.'
-HOME_TITLE = 'Analizador de CV gratis y filtro ATS online: revisa tu currículum'
-HOME_DESC = 'Analiza tu CV gratis y sin registro: compatibilidad ATS, puntos fuertes y débiles, encaje con ofertas y un CV listo en PDF o Word. No sale de tu navegador.'
+TOOL_DESC = 'Analizador de CV gratis: sube tu currículum, pega la oferta y obtén al momento tu puntuación orientativa, lo que falla y qué arreglar primero. Sin registro.'
+HOME_TITLE = 'AnalizadorCV: revisa y mejora tu CV antes de enviarlo'
+HOME_DESC = 'Sube tu currículum y descubre qué puede fallar en los filtros ATS, qué le falta para la oferta y cómo mejorarlo. Gratis, sin registro y sin que tu CV salga del navegador.'
 
 def build_landing(out, base_css):
     body = pro(read('landing.html')); js = read('landing.js')
@@ -172,7 +172,7 @@ def build_landing(out, base_css):
             '<title>%s</title>\n<meta name="description" content="%s">\n%s%s'
             '<script type="application/ld+json">%s</script>\n'
             '<style>\n%s%s\n%s\n</style>\n</head>\n<body>\n%s\n<script>\n%s\n</script>\n</body>\n</html>\n') % (
-            csp, HOME_TITLE, HOME_DESC, icon_links(), seo_meta(HOME_TITLE, HOME_DESC, '', 'Analizador de CV: descubre cómo leen tu CV los filtros ATS'),
+            csp, HOME_TITLE, HOME_DESC, icon_links(), seo_meta(HOME_TITLE, HOME_DESC, '', 'AnalizadorCV: revisa y mejora tu CV antes de enviarlo'),
             json.dumps(ld, ensure_ascii=False), base_css, TOKENS, read('landing.css'), body, js)
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(html)
     nf = ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
@@ -325,8 +325,8 @@ def build_selfhost():
     base_css = ':root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}\n'
     html = ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n'
-            '<title>Analizador de CV · Análisis ATS en tu navegador</title>\n<meta name="description" content="%s">\n%s%s'
-            '<style>\n%s%s\n</style>\n</head>\n<body>\n%s\n%s\n</body>\n</html>\n') % (csp, TOOL_DESC, icon_links(), seo_meta('Analizador de CV · Análisis ATS en tu navegador', TOOL_DESC, 'analizador.html'), base_css, css, markup_self, '\n'.join('<script>\n' + s + '\n</script>' for s in ss))
+            '<title>Analizador de CV gratis: comprueba tu currículum online</title>\n<meta name="description" content="%s">\n%s%s'
+            '<style>\n%s%s\n</style>\n</head>\n<body>\n%s\n%s\n</body>\n</html>\n') % (csp, TOOL_DESC, icon_links(), seo_meta('Analizador de CV gratis: comprueba tu currículum online', TOOL_DESC, 'analizador.html'), base_css, css, markup_self, '\n'.join('<script>\n' + s + '\n</script>' for s in ss))
     open(os.path.join(out, 'analizador.html'), 'w', encoding='utf-8').write(html)
     build_landing(out, base_css)
     build_guides(out)
@@ -350,9 +350,10 @@ def build_selfhost():
 """
     open(os.path.join(out, '_headers'), 'w').write(headers)
     # Netlify sirve /pagina y /pagina.html con el mismo contenido: redirige las versiones sin .html a la canónica
-    # para que Google no vea duplicados. Solo se aplican cuando no existe un archivo con esa ruta exacta.
+    # para que Google no vea duplicados. Van forzadas («301!»): Netlify sirve /x a partir de x.html y, sin «!»,
+    # la regla quedaría ensombrecida por ese archivo y la URL sin extensión respondería 200.
     pages = ['analizador', 'privacidad', 'aviso-legal', 'terminos', 'condiciones'] + ['guias/' + g['slug'] for g in load_guides()]
-    redirects = '# Generado por build.py\n' + ''.join('/%s  /%s.html  301\n' % (p, p) for p in pages)
+    redirects = '# Generado por build.py\n' + ''.join('/%s  /%s.html  301!\n' % (p, p) for p in pages)
     open(os.path.join(out, '_redirects'), 'w').write(redirects)
     zp = os.path.join(DIST, 'analizador-cv-web.zip')
     with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
